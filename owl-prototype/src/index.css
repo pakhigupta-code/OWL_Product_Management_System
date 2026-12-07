@@ -1,0 +1,56 @@
+@import "tailwindcss";
+
+/* Xccelera AI PDLC Suite theme: blue accent on warm neutrals (colours only; layout and type sizes unchanged). */
+@theme {
+  --font-sans: "Inter", "Noto Sans JP", system-ui, sans-serif;
+
+  /* Brand = accent blue ramp. 500/600/700 = acc-l / acc / acc-d; 50 and 100 are the 8% / 14% accent washes on white. */
+  --color-brand-50: #f0f3ff;
+  --color-brand-100: #e3eaff;
+  --color-brand-200: #c7d4ff;
+  --color-brand-300: #a9bfff;
+  --color-brand-500: #5a8aff;
+  --color-brand-600: #2955ff;
+  --color-brand-700: #002ad7;
+  --color-brand-900: #001a8f;
+  --color-brand-950: #000f5c;
+
+  --color-ink: #0f172a;        /* fg */
+  --color-line: #ece9e4;       /* ln, hairline borders */
+  --color-line2: #e0ddd7;      /* ln2, borders on controls */
+  --color-canvas: #f9f8f6;     /* bg, page background */
+  --color-sunken: #f3f1ed;     /* sf2 */
+
+  /* Warm neutral ramp replaces the cool Tailwind greys (bg, sf2, sf3, ln2 ... fg2, fg) */
+  --color-gray-50: #f9f8f6;
+  --color-gray-100: #f3f1ed;
+  --color-gray-200: #ebe8e2;
+  --color-gray-300: #e0ddd7;
+  --color-gray-400: #9ca3af;
+  --color-gray-500: #6b7280;   /* mu2 */
+  --color-gray-600: #4b5563;   /* mu */
+  --color-gray-700: #2b3441;   /* fg2 */
+  --color-gray-800: #1c2330;
+  --color-gray-900: #0f172a;
+}
+
+:root {
+  --acc: #2955ff; --acc-d: #002ad7; --acc-l: #5a8aff;
+  --tint: rgba(41,85,255,.08); --tint2: rgba(41,85,255,.14);
+  --ok: #12a150; --warn: #b7791f; --bad: #d92d20; --blk: #ea580c; --viol: #7c3aed;
+  --sh: 0 1px 2px rgba(17,24,39,.04), 0 8px 24px -12px rgba(17,24,39,.12);
+}
+
+body { margin: 0; background: var(--color-canvas); color: var(--color-ink); font-family: var(--font-sans); }
+
+/* Primary buttons (and active toggles / current page number): light blue to dark blue, left to right.
+   Targets any button or link using the solid brand fill, so list, import, export, pagination and popup buttons all match. */
+button.bg-brand-600, a.bg-brand-600 {
+  background-image: linear-gradient(90deg, #5a8aff 0%, #2955ff 50%, #002ad7 100%);
+  transition: filter .15s ease, box-shadow .15s ease;
+}
+button.bg-brand-600:hover:not(:disabled), a.bg-brand-600:hover { filter: brightness(.93); }
+
+@keyframes owl-rise { from { opacity: 0; transform: translateY(14px) } to { opacity: 1; transform: none } }
+.owl-rise { animation: owl-rise .6s cubic-bezier(.22,.8,.3,1) both }
+@media (prefers-reduced-motion: reduce) { .owl-rise { animation: none } }
