@@ -36,10 +36,16 @@ export default function Login() {
             <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-brand-300" />{t('hdr.tagline')}
           </p>
         </div>
-        <div className="flex items-center gap-1 rounded-full bg-white/90 p-0.5 text-xs font-semibold shadow-sm backdrop-blur">
-          {['en', 'ja'].map(l => (
-            <button key={l} onClick={() => setLang(l)} className={`rounded-full px-3 py-1 transition ${lang === l ? 'bg-brand-600 text-white' : 'text-gray-600 hover:bg-gray-100'}`}>{l === 'en' ? 'EN' : '日本語'}</button>
-          ))}
+        <div className="flex items-center gap-3">
+          {/* Shown only after the page has been scrolled a little; jumps back up to the login form */}
+          <button type="button" tabIndex={scrolled ? 0 : -1} aria-hidden={!scrolled}
+            onClick={() => { window.scrollTo({ top: 0, behavior: 'smooth' }); setTimeout(() => document.getElementById('lg-uid')?.focus({ preventScroll: true }), 450) }}
+            className={`rounded-full bg-brand-600 px-5 py-1.5 text-sm font-semibold text-white shadow-md transition-all duration-300 ${scrolled ? 'translate-x-0 opacity-100' : 'pointer-events-none -translate-x-3 opacity-0'}`}>{t('lg.signIn')}</button>
+          <div className="flex items-center gap-1 rounded-full bg-white/90 p-0.5 text-xs font-semibold shadow-sm backdrop-blur">
+            {['en', 'ja'].map(l => (
+              <button key={l} onClick={() => setLang(l)} className={`rounded-full px-3 py-1 transition ${lang === l ? 'bg-brand-600 text-white' : 'text-gray-600 hover:bg-gray-100'}`}>{l === 'en' ? 'EN' : '日本語'}</button>
+            ))}
+          </div>
         </div>
       </div>
     </header>
@@ -62,7 +68,7 @@ export default function Login() {
             <label className="block text-sm font-medium text-gray-700">{t('lg.userId')}
               <span className={`mt-1.5 flex items-center gap-2 rounded-xl border bg-white px-3.5 transition focus-within:border-brand-500 focus-within:ring-4 focus-within:ring-brand-100 ${err ? 'border-red-400' : 'border-line'}`}>
                 <IconUser width={18} height={18} className="text-gray-400" />
-                <input value={uid} onChange={e => { setUid(e.target.value); setErr('') }} autoComplete="username" placeholder={t('lg.userIdPh')} className="w-full bg-transparent py-3 text-sm outline-none" />
+                <input id="lg-uid" value={uid} onChange={e => { setUid(e.target.value); setErr('') }} autoComplete="username" placeholder={t('lg.userIdPh')} className="w-full bg-transparent py-3 text-sm outline-none" />
               </span>
             </label>
             <label className="block text-sm font-medium text-gray-700">{t('lg.password')}

@@ -13,7 +13,12 @@ const Ctx = createContext(null)
 export const useApp = () => useContext(Ctx)
 
 export function AppProvider({ children }) {
-  const [userId, setUserId] = useState(() => load('session', null))
+  const [userId, setUserId] = useState(() => {
+    // Opening the URL (new tab / new browser session) always starts at the login page.
+    // A refresh in the same tab keeps you signed in.
+    if (!sessionStorage.getItem('owl.tab')) { sessionStorage.setItem('owl.tab', '1'); localStorage.removeItem('owl.session') }
+    return load('session', null)
+  })
   const [lang, setLangState] = useState(() => load('lang', 'en'))
 
   // rev changes after any product write so lists/popups reload; toasts are short confirmations.

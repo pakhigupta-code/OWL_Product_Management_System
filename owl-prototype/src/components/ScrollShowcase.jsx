@@ -1,5 +1,5 @@
-// "How OWL works": a product screenshot pins while you scroll; its status text changes step by step
-// (GSAP ScrollTrigger, scrubbed timeline, so it plays backwards smoothly when you scroll up).
+// "How OWL works": the product screenshot's status text moves through the four steps on its own
+// (GSAP auto-playing loop; starts when the section is visible, pauses when not; click a step to jump).
 import { useLayoutEffect, useRef } from 'react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
@@ -19,30 +19,39 @@ export default function ScrollShowcase() {
     const ctx = gsap.context(() => {
       const mm = gsap.matchMedia()
       mm.add('(prefers-reduced-motion: no-preference)', () => {
-        gsap.set(q('.ss-label'), { autoAlpha: 0, y: 14 }); gsap.set(q('.ss-label')[0], { autoAlpha: 1, y: 0 })
-        gsap.set(q('.ss-note'), { autoAlpha: 0, y: 10 }); gsap.set(q('.ss-note')[0], { autoAlpha: 1, y: 0 })
-        gsap.set(q('.ss-step'), { opacity: 0.35 }); gsap.set(q('.ss-step')[0], { opacity: 1 })
+        const L = q('.ss-label'), N = q('.ss-note'), S = q('.ss-step'), n = STEPS.length, HOLD = 0.8
+        gsap.set(L, { autoAlpha: 0, y: 14 }); gsap.set(L[0], { autoAlpha: 1, y: 0 })
+        gsap.set(N, { autoAlpha: 0, y: 10 }); gsap.set(N[0], { autoAlpha: 1, y: 0 })
+        gsap.set(S, { opacity: 0.35 }); gsap.set(S[0], { opacity: 1 })
         gsap.set(q('.ss-badge'), { backgroundColor: TONE[0] })
-        gsap.set(q('.ss-bar'), { scaleX: 0.25 })
-        const tl = gsap.timeline({
-          defaults: { ease: 'power2.inOut' },
-          scrollTrigger: { trigger: root.current, start: 'top top', end: '+=300%', pin: true, scrub: 0.6, anticipatePin: 1 },
-        })
-        tl.fromTo(q('.ss-shot'), { scale: 0.92, y: 30 }, { scale: 1, y: 0, duration: 0.5 }, 0)   // screenshot settles in as the pin starts
-        STEPS.forEach((_, i) => {
-          if (!i) return
-          const at = i * 1.2
-          tl.to(q('.ss-label')[i - 1], { autoAlpha: 0, y: -14, duration: 0.35 }, at)
-            .to(q('.ss-label')[i], { autoAlpha: 1, y: 0, duration: 0.35 }, at + 0.15)
-            .to(q('.ss-note')[i - 1], { autoAlpha: 0, y: -10, duration: 0.35 }, at)
-            .to(q('.ss-note')[i], { autoAlpha: 1, y: 0, duration: 0.35 }, at + 0.15)
-            .to(q('.ss-step')[i - 1], { opacity: 0.35, duration: 0.35 }, at)
-            .to(q('.ss-step')[i], { opacity: 1, duration: 0.35 }, at)
-            .to(q('.ss-badge'), { backgroundColor: TONE[i], duration: 0.5 }, at)
-            .to(q('.ss-bar'), { scaleX: (i + 1) / STEPS.length, duration: 0.5 }, at)
-            .to(q('.ss-shot'), { rotateY: i % 2 ? -4 : 4, rotateX: 2, duration: 0.5 }, at)
-        })
-        tl.to({}, { duration: 0.6 })   // short hold on the last step before the page continues
+        gsap.set(q('.ss-bar'), { scaleX: 1 / n })
+        gsap.from(q('.ss-shot'), { scale: 0.92, y: 30, opacity: 0, duration: 0.8, ease: 'power3.out' })   // screenshot settles in
+        // Auto-playing loop: every HOLD (0.8) seconds it moves to the next step (and back to step 1 at the end).
+        const tl = gsap.timeline({ paused: true, repeat: -1, defaults: { ease: 'power2.inOut' } })
+        const move = (from, to, at) => {
+          tl.to(L[from], { autoAlpha: 0, y: -14, duration: 0.15 }, at)
+            .to(L[to], { autoAlpha: 1, y: 0, duration: 0.15 }, at + 0.05)
+            .to(N[from], { autoAlpha: 0, y: -10, duration: 0.15 }, at)
+            .to(N[to], { autoAlpha: 1, y: 0, duration: 0.15 }, at + 0.05)
+            .to(S[from], { opacity: 0.35, duration: 0.15 }, at)
+            .to(S[to], { opacity: 1, duration: 0.15 }, at)
+            .to(q('.ss-badge'), { backgroundColor: TONE[to], duration: 0.22 }, at)
+            .to(q('.ss-bar'), { scaleX: (to + 1) / n, duration: 0.22 }, at)
+            .to(q('.ss-shot'), { rotateY: to % 2 ? -4 : to ? 4 : 0, rotateX: to ? 2 : 0, duration: 0.22 }, at)
+          tl.addLabel('s' + to, at + 0.27)
+        }
+        tl.addLabel('s0', 0)
+        for (let i = 1; i < n; i++) move(i - 1, i, i * HOLD)
+        move(n - 1, 0, n * HOLD)
+        tl.to({}, { duration: HOLD - 0.27 })
+        // plays only while the section is on screen
+        ScrollTrigger.create({ trigger: root.current, start: 'top 65%', end: 'bottom 25%', onToggle: self => (self.isActive ? tl.play() : tl.pause()) })
+        // click a step to jump to it (autoplay then continues from there)
+        S.forEach((el, i) => { el.onclick = () => tl.seek('s' + i).play() })
+      })
+      mm.add('(prefers-reduced-motion: reduce)', () => {
+        gsap.set(q('.ss-label'), { autoAlpha: 0 }); gsap.set(q('.ss-label')[0], { autoAlpha: 1 })
+        gsap.set(q('.ss-note'), { autoAlpha: 0 }); gsap.set(q('.ss-note')[0], { autoAlpha: 1 })
       })
     }, root)
     return () => ctx.revert()   // removes the pin and triggers when leaving the page (login → app)
@@ -56,7 +65,7 @@ export default function ScrollShowcase() {
           <h2 className="mt-2 text-3xl font-bold leading-tight sm:text-4xl">{t('how.title')}</h2>
           <ol className="mt-8 space-y-4">
             {STEPS.map((s, i) => (
-              <li key={s} className="ss-step flex items-start gap-3">
+              <li key={s} className="ss-step flex cursor-pointer items-start gap-3">
                 <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white/15 text-sm font-semibold">{i + 1}</span>
                 <div><div className="font-semibold">{t('how.' + s)}</div><div className="text-sm text-brand-100/70">{t('how.' + s + 'D')}</div></div>
               </li>
